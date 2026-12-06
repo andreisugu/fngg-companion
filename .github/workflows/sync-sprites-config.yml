@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
 
 concurrency:
   group: sync-sprites-config
@@ -31,14 +32,28 @@ jobs:
       - name: Validate sprites-config.json
         run: node -e "const d = JSON.parse(require('fs').readFileSync('sprites-config.json','utf8')); if (!Array.isArray(d.modules) || !d.modules.length) process.exit(1);"
 
-      - name: Commit and push if changed
+      - name: Open or update pull request if changed
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           if git diff --quiet sprites-config.json; then
-            echo "No changes to commit."
+            echo "No changes to propose."
             exit 0
           fi
+          BRANCH="chore/sync-sprites-config"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
           git add sprites-config.json
-          git commit -m "chore: auto-sync sprites-config.json"
-          git push
+          git commit -m "chore: sync newly discovered Sprite module UUIDs"
+          git push --force-with-lease origin "$BRANCH"
+
+          if gh pr list --head "$BRANCH" --state open --json number --jq 'length' | grep -q '^0$'; then
+            gh pr create \
+              --base main \
+              --head "$BRANCH" \
+              --title "chore: sync newly discovered Sprite module UUIDs" \
+              --body "Automated weekly check found new Epic Sprite Magpie module UUID(s) from public community trackers and updated \`sprites-config.json\`. Review the diff and merge to publish."
+          else
+            echo "Existing open PR updated on branch $BRANCH."
+          fi

@@ -2,7 +2,7 @@
 
 ## v4.5.1 (2026-12-06) — Native Compression Fallback & Weekly Sprites Auto-Sync
 - Added: Native browser `CompressionStream('deflate-raw')` fallback for Locker import so blocking `cdnjs.cloudflare.com` (`pako`) no longer breaks imports
-- Added: Weekly GitHub Action (`.github/workflows/sync-sprites-config.yml` + `scripts/sync-sprites-config.mjs`) to automatically mirror newly published Epic Sprite Magpie module UUIDs into `sprites-config.json` with zero third-party npm dependencies and strict UUIDv4/denylist/size caps
+- Added: Weekly PR-only GitHub Action (`.github/workflows/sync-sprites-config.yml` + `scripts/sync-sprites-config.mjs`) to propose newly published Epic Sprite Magpie module UUIDs for `sprites-config.json` via pull request (zero third-party npm dependencies, strict UUIDv4/denylist/size caps)
 
 ## v4.5.0 (2026-12-06) — Rebrand to Fortnite.gg Companion
 - Renamed project and userscript to **Fortnite.gg Companion** (`fngg-companion.user.js`) and GitHub repository to `andreisugu/fngg-companion`

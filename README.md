@@ -57,7 +57,7 @@ No `.exe` downloads · No password sharing · No paid third-party APIs · Single
   - **Seasons to sync:** `All Seasons` (default) or `Active Season Filter`.
   - **Upgrade only** (default) adds missing sprites and upgrades Owned → Mastered without touching manual ticks; opt-in **Exact sync** mirrors Epic completely (and never wipes seasons that failed to fetch).
   - **Fast adaptive sync:** Runs a bounded 4-worker `POST /sprites` pool that automatically throttles down on `429`/`5xx` and stops immediately if Cloudflare requests a check.
-- **Built for low maintenance:** New mid-season sprites and brand-new variant names map automatically via `/api/sprites.json`. A weekly GitHub Action keeps [`sprites-config.json`](sprites-config.json) synced automatically with newly published season UUIDs, the script can also auto-discover new UUIDv4s on demand if a brand-new season drops mid-week (zero credentials sent), and you can always paste `season:uuid` directly into **Settings → Extra Magpie module IDs**.
+- **Built for low maintenance:** New mid-season sprites and brand-new variant names map automatically via `/api/sprites.json`. A weekly GitHub Action checks for newly published season UUIDs and opens a PR against [`sprites-config.json`](sprites-config.json) for 1-click review, the script can also auto-discover new UUIDv4s on demand if a brand-new season drops mid-week (zero credentials sent), and you can always paste `season:uuid` directly into **Settings → Extra Magpie module IDs**.
 
 ### 🎁 Free Cosmetics Auto-Complete (`/free-cosmetics`)
 - **One-click completion:** Adds an **Auto-mark owned as completed** button right under `Show completed` (and in the Companion side panel).

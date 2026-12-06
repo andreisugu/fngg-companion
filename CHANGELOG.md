@@ -1,5 +1,8 @@
 # Changelog
 
+## v4.2.2 (2026-12-06)
+- Removed the floating bottom-right `#fngg-watermark` overlay from fortnite.gg pages
+
 ## v4.2.1 (2026-12-06) — Fork Metadata & Docs Update
 - Updated userscript metadata (`@namespace`, `@author`, `@homepageURL`, `@supportURL`, `@updateURL`, `@downloadURL`), share links, locale base URL, and update checks to point to `andreisugu/fngg-locker-importer`
 - Removed unused `@connect greasyfork.org` permission

@@ -5,7 +5,7 @@
 **Import your entire Fortnite locker and Sprites collection (owned + mastered across seasons) to [fortnite.gg](https://fortnite.gg) with one click.**
 
 [![Install](https://img.shields.io/badge/Install-Userscript-22c55e?style=for-the-badge)](https://raw.githubusercontent.com/andreisugu/fngg-locker-importer/main/fngg-locker-importer.user.js)
-[![Version](https://img.shields.io/badge/Version-4.2.1-f0db4f?style=for-the-badge)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Version-4.2.2-f0db4f?style=for-the-badge)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/License-MIT-3b82f6?style=for-the-badge)](LICENSE)
 
 [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/andreisugu)

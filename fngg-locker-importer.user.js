@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Fortnite.gg Locker & Sprites Importer
 // @namespace    https://github.com/andreisugu/fngg-locker-importer
-// @version      4.2.1
+// @version      4.2.2
 // @description  Import your Fortnite locker and Sprites collection (owned + mastered) to Fortnite.gg
 // @author       andreisugu (based on ItsReepze's fngg-locker-importer)
 // @homepageURL  https://github.com/andreisugu/fngg-locker-importer
@@ -33,7 +33,7 @@
 (function() {
     'use strict';
 
-    var VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '4.2.1';
+    var VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '4.2.2';
     var REPO_URL = 'https://github.com/andreisugu/fngg-locker-importer';
     var INSTALL_URL = 'https://raw.githubusercontent.com/andreisugu/fngg-locker-importer/main/fngg-locker-importer.user.js';
     var SESSION_TIMEOUT = 7200000;
@@ -875,13 +875,6 @@
         .sgrow .sdesc{font-size:11px;color:#999;margin-top:3px;line-height:1.4;font-weight:400}
         .filterhint{font-size:10px;color:#888;text-align:center;margin-top:6px;cursor:pointer;text-transform:uppercase;letter-spacing:.4px}
         .filterhint:hover{color:#f0db4f}
-        #fngg-watermark{position:fixed;right:14px;bottom:10px;z-index:999990;font-family:fn,sans-serif;text-align:right;opacity:.3;transition:opacity .25s;pointer-events:none;user-select:none;line-height:1.45}
-        #fngg-watermark:hover{opacity:.85}
-        #fngg-watermark a{pointer-events:auto;color:inherit;text-decoration:none}
-        #fngg-watermark a:hover{text-decoration:underline}
-        #fngg-watermark .wm-credit{font-size:12px;color:#fff;font-weight:600}
-        #fngg-watermark .wm-links{font-size:11px;color:#bbb}
-        #fngg-watermark .wm-disc{font-size:9px;color:#888}
         [dir=rtl]{text-align:right}
         [dir=rtl] .fngg-hdr,[dir=rtl] .fngg-brand,[dir=rtl] .ucard,[dir=rtl] .login-card{flex-direction:row-reverse}
         @keyframes onbpulse{0%,100%{transform:translateX(0)}50%{transform:translateX(-5px)}}
@@ -1756,12 +1749,6 @@
         ip.onclick = function(e) { if (e.target === ip) {modal('infomodal', false);} };
         $('infoclose').onclick = function() { modal('infomodal', false); };
 
-        var wm = document.createElement('div');
-        wm.id = 'fngg-watermark';
-        wm.innerHTML = '<div class="wm-credit"><a href="' + REPO_URL + '" target="_blank">andreisugu</a> · based on <a href="https://github.com/ItsReepze/fngg-locker-importer" target="_blank">Reepze</a></div>' +
-            '<div class="wm-disc">Not affiliated with Epic Games or fortnite.gg · v' + VERSION + '</div>';
-        document.body.appendChild(wm);
-
         var dp = null;
         if (IS_IMPORT_PAGE && !IS_MOBILE) {
             dp = document.createElement('div');
@@ -2140,7 +2127,7 @@
         }, AUTO_LOGOUT_DELAY);
 
         if (IS_RTL) {
-            ['fngg-panel','infomodal','setmodal','smodal','fngg-stats','fngg-debug','fngg-toast','fngg-presets','fngg-stab','fngg-dtab','fngg-ptab','fngg-watermark','fngg-onb'].forEach(function(id){ var e = $(id); if (e) {e.setAttribute('dir','rtl');} });
+            ['fngg-panel','infomodal','setmodal','smodal','fngg-stats','fngg-debug','fngg-toast','fngg-presets','fngg-stab','fngg-dtab','fngg-ptab','fngg-onb'].forEach(function(id){ var e = $(id); if (e) {e.setAttribute('dir','rtl');} });
         }
     }
 

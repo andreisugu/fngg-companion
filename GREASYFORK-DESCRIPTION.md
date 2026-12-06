@@ -28,3 +28,7 @@ Desktop browsers only (Chrome, Firefox, Edge, Brave on Windows, Mac, or Linux).
 ## Problems?
 
 Open the debug console (🐛 tab), click **Run Diagnostics**, copy the report, and open an issue: https://github.com/andreisugu/fngg-locker-importer/issues
+
+## Support
+
+This tool is 100% free and open source. If it saved you time, you can support the fork on Ko-fi: https://ko-fi.com/andreisugu

@@ -8,6 +8,8 @@
 [![Version](https://img.shields.io/badge/Version-4.2.1-f0db4f?style=for-the-badge)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/License-MIT-3b82f6?style=for-the-badge)](LICENSE)
 
+[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/andreisugu)
+
 Fork of [ItsReepze/fngg-locker-importer](https://github.com/ItsReepze/fngg-locker-importer) adding direct, 100% free Epic Games Sprites syncing.
 
 No downloads. No `.exe` files. No password sharing. No paid third-party APIs. Runs entirely in your browser.
@@ -105,6 +107,10 @@ Open the debug console (**🐛 tab**), click **Run Diagnostics** and **📋 Copy
 
 - **[ItsReepze](https://github.com/ItsReepze/fngg-locker-importer)** — original creator of `fngg-locker-importer` (MIT)
 - **[thororen1234](https://github.com/thororen1234)** — locker comparison via `LockerItems`
+
+## ❤️ Support
+
+This tool is and stays 100% free and open source. If it saved you time, a ⭐ on this repository or a coffee on [Ko-fi](https://ko-fi.com/andreisugu) is always appreciated!
 
 ## 📜 License & Disclaimer
 

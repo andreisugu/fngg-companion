@@ -1,24 +1,32 @@
 <div align="center">
 
-# 🎒 Fortnite.gg Locker Importer
+# 🎒 Fortnite.gg Locker & Sprites Importer
 
-**Import your entire Fortnite locker to [fortnite.gg](https://fortnite.gg) with one click.**
+**Import your Fortnite locker and Sprites collection (owned + mastered across seasons) to [fortnite.gg](https://fortnite.gg) with one click.**
 
-[![Install](https://img.shields.io/badge/Install-Greasyfork-670000?style=for-the-badge)](https://greasyfork.org/en/scripts/563780-fortnite-gg-locker-importer)
-[![Version](https://img.shields.io/badge/Version-4.1.1-f0db4f?style=for-the-badge)](https://github.com/ItsReepze/fngg-locker-importer/releases)
+[![Version](https://img.shields.io/badge/Version-4.2.0-f0db4f?style=for-the-badge)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/License-MIT-22c55e?style=for-the-badge)](LICENSE)
 
-[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/A1V5217ABV)
-
-No downloads. No .exe files. No password sharing. Runs entirely in your browser.
-
+Fork of [ItsReepze/fngg-locker-importer](https://github.com/ItsReepze/fngg-locker-importer) adding direct, 100% free Epic Games Sprites syncing.
+No downloads. No .exe files. No password sharing. No third-party paid APIs. Runs entirely in your browser.
 
 </div>
 
-> [!NOTE]
-> **This project is no longer actively developed.** Epic Games removed my Support-A-Creator code, and that code was the only thing that gave this project any income. Without it I can't justify putting more time into new features. The script keeps working as it is, stays free and open source, and I'll still try to fix things if something breaks completely. Pull requests are welcome.
+## ✨ Fork Addition: Sprites Importer (`v4.2.0`)
 
-## ✨ Features
+- **Direct-to-Epic Sprites sync (100% free):** Uses your existing Epic Device Code session (exchanged temporarily via Epic OAuth → EOS → Epic Magpie inventory, revoking the temporary PC token immediately in `finally`) to read your Sprites directly from Epic Games.
+- **All seasons supported out of the box:** Chapter 7 Season 3 (`41`), Chapter 7 Season 4 (`42`), Chapter 7 Mini-Season (`43`), and Chapter 8 Season 1 (`44`), plus an optional **Extra Magpie module IDs** setting (`season:uuid`) for future seasons.
+- **Owned + Mastered detection:** Maps Epic's `counts` and `entitlementMetadata` (`ml`) directly to `fortnite.gg/sprites` cards (`level=1` Owned, `level=5` Mastered) and diffs against your current collection before sending rate-limited same-origin `POST /sprites` updates.
+- **Safe defaults:** Defaults to **Upgrade only** (adds newly owned sprites and upgrades owned → mastered without deleting manual edits), with an opt-in **Exact sync** toggle in Settings and **All Seasons / Active Season Filter** scope.
+- **Works on both `/sprites` and `/sprites?id=...`:** Automatically detects editable own pages, Compare mode, or readonly shared views.
+
+### Installing the local fork script
+
+Open Tampermonkey / Violentmonkey Dashboard → **Create a new script** (or **Utilities → Import from file**) and paste/load [`fngg-locker-importer.user.js`](fngg-locker-importer.user.js).
+
+---
+
+## ✨ Upstream Features (from `ItsReepze/fngg-locker-importer`)
 
 - **One-click import** of your full locker (8000+ items supported): skins, pickaxes, emotes, wraps, banners, instruments, cars, LEGO kits and more
 - **Smart sorting** by type and rarity, exactly how fortnite.gg expects it

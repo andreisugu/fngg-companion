@@ -1,5 +1,12 @@
 # Changelog
 
+## v4.2.0 (2026-12-06) — Sprites Importer Fork
+- Added: Native **Sprites Importer** on `fortnite.gg/sprites` (`IS_SPRITES`) using Epic Games' official Magpie inventory API directly (`Switch → PC → EOS → Magpie`) with zero paid/third-party relay APIs
+- Added: Full support for Chapter 7 Season 3 (`41`), Chapter 7 Season 4 (`42`), Chapter 7 Mini-Season (`43`), and Chapter 8 Season 1 (`44`), matching owned (`level=1`) and mastered (`level=5`) states with 100% catalog coverage (359/359)
+- Added: Settings for Sprites season scope (`All Seasons` vs `Active Season Filter`), opt-in `Exact sync (remove missing)` with unfetched-module protection, and `Extra Magpie module IDs` (`season:uuid`) for future seasons
+- Added: Polite rate-limited same-origin `POST /sprites` syncing with live DOM updates, Cloudflare `cf-mitigated` detection, Debug Console stats/reports, and quick Locker ↔ Sprites panel switcher
+- Security: Immediately revokes the temporary Epic PC session token in `finally`, and revokes the Switch session token on explicit/auto logout; removed upstream Greasyfork `@updateURL`/`@downloadURL` so upstream updates do not overwrite the fork
+
 ## v4.1.1 (2026-11-04)
 - Project status: no longer actively developed, since Epic Games removed the Support-A-Creator code that was the project's only income. Bug fixes only if something breaks completely
 - Fixed: the 403 error on Chrome with Tampermonkey, even with Developer Mode and "Allow User Scripts" enabled. The fortnite.gg item list is now loaded with the browser's normal fetch, which sends the page's cookies. The old method stays as a fallback. Thanks to Josh Reed on Greasyfork for finding this

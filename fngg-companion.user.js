@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Fortnite.gg Companion
 // @namespace    https://github.com/andreisugu/fngg-companion
-// @version      4.5.0
+// @version      4.5.1
 // @description  All-in-one browser companion for Fortnite.gg: Locker import, direct Epic Sprites sync (owned + mastered), Free Cosmetics auto-complete, Wishlist tools & more
 // @author       andreisugu (based on ItsReepze's fngg-locker-importer)
 // @homepageURL  https://github.com/andreisugu/fngg-companion
@@ -33,7 +33,7 @@
 (function() {
     'use strict';
 
-    var VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '4.5.0';
+    var VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '4.5.1';
     var REPO_URL = 'https://github.com/andreisugu/fngg-companion';
     var INSTALL_URL = 'https://raw.githubusercontent.com/andreisugu/fngg-companion/main/fngg-companion.user.js';
     var SPRITES_CONFIG_URL = 'https://raw.githubusercontent.com/andreisugu/fngg-companion/main/sprites-config.json';
@@ -82,7 +82,7 @@
             sessionExpired: 'Session expired, please reconnect', loginExpired: 'Login expired, please try again',
             epicFail: 'Couldn\u2019t connect to Epic', fnggLoginFirst: 'Please login to fortnite.gg first!',
             fnggUnreachable: 'fortnite.gg not reachable', fnggBlocked: 'fortnite.gg blocked the request (403). On Chrome, enable Developer Mode in Tampermonkey, or use Firefox. See the GitHub README.', noItems: 'No items found',
-            lockerTooLarge: 'Locker too large', pakoBlocked: 'Compression library blocked. Allow cdnjs.cloudflare.com and reload.',
+            lockerTooLarge: 'Locker too large', pakoBlocked: 'Compression unavailable. Allow cdnjs.cloudflare.com or update your browser and reload.',
             importFailed: 'Import failed, please try again',
             linkCopied: 'Install link copied, thanks for sharing! \u2764\ufe0f',
             couldntCopy: 'Couldn\u2019t copy', reportCopied: 'Report copied!',
@@ -147,7 +147,7 @@
             debugUnrecDesc: 'Skipped backend data (quests, tokens, schedules, vehicle parts) is summarized above. That’s normal. Anything listed below couldn’t be categorized and might be worth reporting.',
             debugByType: '📦 Imported by type',
             debugNoData: 'No data yet.', debugRunning: 'Running...',
-            diagPako: 'Compression library loaded', diagPakoBlocked: 'pako blocked, allow cdnjs.cloudflare.com',
+            diagPako: 'Compression library loaded', diagPakoNative: 'Native browser compression ready (pako fallback)', diagPakoBlocked: 'Compression unavailable (allow cdnjs.cloudflare.com)',
             diagFnggLogin: 'Logged in to fortnite.gg', diagFnggNoLogin: 'Not logged in to fortnite.gg',
             diagEpicConn: 'Epic account connected', diagEpicNoConn: 'Epic account not connected', diagChecking: 'Checking APIs...',
             diagFnggOk: 'fortnite.gg API reachable', diagFnggBlocked: 'fortnite.gg API blocked (403). On Chrome, enable Tampermonkey Developer Mode or use Firefox.',
@@ -512,6 +512,28 @@
     }
 
     function delay(ms) { return new Promise(function(r) { setTimeout(r, ms); }); }
+
+    function hasNativeDeflateRaw() {
+        try {
+            if (typeof CompressionStream === 'undefined' || typeof Blob === 'undefined' || typeof Response === 'undefined') {return false;}
+            new CompressionStream('deflate-raw');
+            return true;
+        } catch(e) { return false; }
+    }
+
+    function hasDeflateRaw() {
+        return !!(window.pako && typeof window.pako.deflateRaw === 'function') || hasNativeDeflateRaw();
+    }
+
+    async function deflateRawBytes(str) {
+        if (window.pako && typeof window.pako.deflateRaw === 'function') {
+            return window.pako.deflateRaw(str, { level: 9 });
+        }
+        if (!hasNativeDeflateRaw()) {throw new Error('deflate_unavailable');}
+        var stream = new Blob([str]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+        var buf = await new Response(stream).arrayBuffer();
+        return new Uint8Array(buf);
+    }
 
     async function httpRetry(method, url, headers, body, retries) {
         var maxTries = (retries === undefined ? HTTP_RETRIES : retries) + 1;
@@ -2063,7 +2085,13 @@
                 var out = $('debug-diag');
                 out.innerHTML = t('debugRunning');
                 var lines = [];
-                lines.push(window.pako ? '<span style="color:#4ade80">✓</span> '+t('diagPako') : '<span style="color:#ef4444">✗</span> '+t('diagPakoBlocked'));
+                if (window.pako && typeof window.pako.deflateRaw === 'function') {
+                    lines.push('<span style="color:#4ade80">✓</span> '+t('diagPako'));
+                } else if (hasNativeDeflateRaw()) {
+                    lines.push('<span style="color:#4ade80">✓</span> '+t('diagPakoNative'));
+                } else {
+                    lines.push('<span style="color:#ef4444">✗</span> '+t('diagPakoBlocked'));
+                }
                 var fnggLogin = isFnggLoggedIn();
                 lines.push(fnggLogin ? '<span style="color:#4ade80">✓</span> '+t('diagFnggLogin') : '<span style="color:#ef4444">✗</span> '+t('diagFnggNoLogin'));
                 if (IS_SPRITES) {
@@ -2422,7 +2450,7 @@
         working = true; updateUI();
 
         try {
-            if (!window.pako) {
+            if (!hasDeflateRaw()) {
                 setStatus(t('importLocker'));
                 toast(t('pakoBlocked'), 'err');
                 working = false; updateUI();
@@ -2624,7 +2652,7 @@
             for (i = 0; i < ids.length; i++) {diffs.push(i === 0 ? ids[i] : ids[i] - ids[i-1]);}
 
             var str = created + ',' + diffs.join(',');
-            var comp = window.pako.deflateRaw(str, { level: 9 });
+            var comp = await deflateRawBytes(str);
             var bin = '';
             for (i = 0; i < comp.length; i += 8192) {
                 bin += String.fromCharCode.apply(null, comp.subarray(i, i + 8192));

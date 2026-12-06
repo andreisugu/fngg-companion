@@ -1,0 +1,44 @@
+name: Sync Sprites Config
+
+on:
+  schedule:
+    # Weekly on Monday at 06:17 UTC
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-sprites-config
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Check for new Sprite Magpie module UUIDs
+        run: node scripts/sync-sprites-config.mjs
+
+      - name: Validate sprites-config.json
+        run: node -e "const d = JSON.parse(require('fs').readFileSync('sprites-config.json','utf8')); if (!Array.isArray(d.modules) || !d.modules.length) process.exit(1);"
+
+      - name: Commit and push if changed
+        run: |
+          if git diff --quiet sprites-config.json; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sprites-config.json
+          git commit -m "chore: auto-sync sprites-config.json"
+          git push

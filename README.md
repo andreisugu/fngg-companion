@@ -5,7 +5,7 @@
 **An all-in-one, 100% free browser companion for [fortnite.gg](https://fortnite.gg) — 1-click Locker import, direct Epic Sprites sync, Free Cosmetics auto-complete, Wishlist tools, Account Stats, and Filter Presets.**
 
 [![Install Userscript](https://img.shields.io/badge/Install-Userscript-22c55e?style=for-the-badge)](https://raw.githubusercontent.com/andreisugu/fngg-companion/main/fngg-companion.user.js)
-[![Version](https://img.shields.io/badge/Version-4.5.0-f0db4f?style=for-the-badge)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Version-4.5.1-f0db4f?style=for-the-badge)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/License-MIT-3b82f6?style=for-the-badge)](LICENSE)
 
 [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/andreisugu)
@@ -57,7 +57,7 @@ No `.exe` downloads · No password sharing · No paid third-party APIs · Single
   - **Seasons to sync:** `All Seasons` (default) or `Active Season Filter`.
   - **Upgrade only** (default) adds missing sprites and upgrades Owned → Mastered without touching manual ticks; opt-in **Exact sync** mirrors Epic completely (and never wipes seasons that failed to fetch).
   - **Fast adaptive sync:** Runs a bounded 4-worker `POST /sprites` pool that automatically throttles down on `429`/`5xx` and stops immediately if Cloudflare requests a check.
-- **Built for low maintenance:** New mid-season sprites and brand-new variant names map automatically via `/api/sprites.json`. When a brand-new Fortnite season appears on `fortnite.gg/sprites`, it checks [`sprites-config.json`](sprites-config.json) and can auto-discover new UUIDv4 module IDs from public open-source trackers (zero credentials sent), or you can paste `season:uuid` directly into **Settings → Extra Magpie module IDs**.
+- **Built for low maintenance:** New mid-season sprites and brand-new variant names map automatically via `/api/sprites.json`. A weekly GitHub Action keeps [`sprites-config.json`](sprites-config.json) synced automatically with newly published season UUIDs, the script can also auto-discover new UUIDv4s on demand if a brand-new season drops mid-week (zero credentials sent), and you can always paste `season:uuid` directly into **Settings → Extra Magpie module IDs**.
 
 ### 🎁 Free Cosmetics Auto-Complete (`/free-cosmetics`)
 - **One-click completion:** Adds an **Auto-mark owned as completed** button right under `Show completed` (and in the Companion side panel).

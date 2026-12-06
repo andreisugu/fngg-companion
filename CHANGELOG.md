@@ -1,5 +1,8 @@
 # Changelog
 
+## v4.5.2 (2026-12-06) — GreasyFork Header Compliance
+- Removed hardcoded `@updateURL` and `@downloadURL` metadata tags so GreasyFork GitHub sync can inject its own canonical update URLs while direct GitHub installs continue to auto-update cleanly
+
 ## v4.5.1 (2026-12-06) — Native Compression Fallback & Weekly Sprites Auto-Sync
 - Added: Native browser `CompressionStream('deflate-raw')` fallback for Locker import so blocking `cdnjs.cloudflare.com` (`pako`) no longer breaks imports
 - Added: Weekly PR-only GitHub Action (`.github/workflows/sync-sprites-config.yml` + `scripts/sync-sprites-config.mjs`) to propose newly published Epic Sprite Magpie module UUIDs for `sprites-config.json` via pull request (zero third-party npm dependencies, strict UUIDv4/denylist/size caps)

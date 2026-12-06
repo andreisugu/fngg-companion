@@ -1,13 +1,11 @@
 // ==UserScript==
 // @name         Fortnite.gg Companion
 // @namespace    https://github.com/andreisugu/fngg-companion
-// @version      4.5.1
+// @version      4.5.2
 // @description  All-in-one browser companion for Fortnite.gg: Locker import, direct Epic Sprites sync (owned + mastered), Free Cosmetics auto-complete, Wishlist tools & more
 // @author       andreisugu (based on ItsReepze's fngg-locker-importer)
 // @homepageURL  https://github.com/andreisugu/fngg-companion
 // @supportURL   https://github.com/andreisugu/fngg-companion/issues
-// @updateURL    https://raw.githubusercontent.com/andreisugu/fngg-companion/main/fngg-companion.user.js
-// @downloadURL  https://raw.githubusercontent.com/andreisugu/fngg-companion/main/fngg-companion.user.js
 // @match        https://fortnite.gg/*
 // @icon         https://fortnite.gg/favicon.ico
 // @grant        GM_xmlhttpRequest
@@ -33,7 +31,7 @@
 (function() {
     'use strict';
 
-    var VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '4.5.1';
+    var VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '4.5.2';
     var REPO_URL = 'https://github.com/andreisugu/fngg-companion';
     var INSTALL_URL = 'https://raw.githubusercontent.com/andreisugu/fngg-companion/main/fngg-companion.user.js';
     var SPRITES_CONFIG_URL = 'https://raw.githubusercontent.com/andreisugu/fngg-companion/main/sprites-config.json';

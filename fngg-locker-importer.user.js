@@ -1,9 +1,13 @@
 // ==UserScript==
 // @name         Fortnite.gg Locker & Sprites Importer
-// @namespace    https://fortnite.gg/
-// @version      4.2.0
-// @description  Import your Fortnite locker and Sprites collection to Fortnite.gg
-// @author       ItsReepze (Sprites fork by andreisugu)
+// @namespace    https://github.com/andreisugu/fngg-locker-importer
+// @version      4.2.1
+// @description  Import your Fortnite locker and Sprites collection (owned + mastered) to Fortnite.gg
+// @author       andreisugu (based on ItsReepze's fngg-locker-importer)
+// @homepageURL  https://github.com/andreisugu/fngg-locker-importer
+// @supportURL   https://github.com/andreisugu/fngg-locker-importer/issues
+// @updateURL    https://raw.githubusercontent.com/andreisugu/fngg-locker-importer/main/fngg-locker-importer.user.js
+// @downloadURL  https://raw.githubusercontent.com/andreisugu/fngg-locker-importer/main/fngg-locker-importer.user.js
 // @match        https://fortnite.gg/*
 // @icon         https://fortnite.gg/favicon.ico
 // @grant        GM_xmlhttpRequest
@@ -20,7 +24,6 @@
 // @connect      fortnite-api.com
 // @connect      fortnite.gg
 // @connect      www.fortnite.gg
-// @connect      greasyfork.org
 // @connect      raw.githubusercontent.com
 // @require      https://cdnjs.cloudflare.com/ajax/libs/pako/2.1.0/pako.min.js
 // @license      MIT
@@ -30,8 +33,9 @@
 (function() {
     'use strict';
 
-    var VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '4.2.0';
-    var GF_URL = 'https://greasyfork.org/en/scripts/563780-fortnite-gg-locker-importer';
+    var VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '4.2.1';
+    var REPO_URL = 'https://github.com/andreisugu/fngg-locker-importer';
+    var INSTALL_URL = 'https://raw.githubusercontent.com/andreisugu/fngg-locker-importer/main/fngg-locker-importer.user.js';
     var SESSION_TIMEOUT = 7200000;
     var POLL_INTERVAL = 3000;
     var REQUEST_TIMEOUT = 20000;
@@ -41,7 +45,7 @@
     var COSMETICS_CACHE_TTL = 86400000;
     var COSMETICS_SCHEMA_VERSION = '1';
     var UPDATE_CHECK_INTERVAL = 86400000;
-    var LOCALES_BASE = 'https://raw.githubusercontent.com/ItsReepze/fngg-locker-importer/main/locales/';
+    var LOCALES_BASE = 'https://raw.githubusercontent.com/andreisugu/fngg-locker-importer/main/locales/';
     var LOCALES_CACHE_TTL = 604800000;
     var LOCALE_TIMEOUT = 7000;
     var AVAILABLE_LANGS = ['en', 'ar', 'de', 'es', 'es-419', 'fr', 'it', 'ja', 'ko', 'pl', 'pt-BR', 'ru', 'tr'];
@@ -60,7 +64,7 @@
             waitingLogin: 'Waiting for login...', completeLogin: 'Complete login in browser',
             loginDidntOpen: 'Login page didn\u2019t open? Click here',
             loading: 'Loading...', checkingSession: 'Checking session',
-            toMyLocker: 'To My Locker', openLocker: 'Open your locker to start', lockerImporter: 'Locker Importer',
+            toMyLocker: 'To My Locker', openLocker: 'Open your locker to start', lockerImporter: 'Locker & Sprites Importer',
             desktopOnly: 'Desktop Only', notSupportedMobile: 'Not supported on mobile',
             mobileDesc: 'This tool needs a desktop browser (Chrome, Firefox or Edge) with the Tampermonkey extension installed.',
             freeTool: 'Free tool', share: '\ud83d\udce4 Share',
@@ -81,9 +85,9 @@
             languageLbl: 'Language', langAuto: 'Auto', close: 'Close',
             tokenLeft: 'left',
             modalReady: ' items are ready to import.',
-            review: 'Enjoying this tool? A quick review on Greasyfork helps a lot \u2b50',
+            review: 'Enjoying this fork? Star it on GitHub \u2b50',
             updateAvail: '\u2b06 Update', updateTitle: 'A new version is available',
-            warnFewMatches: 'Warning: very few items matched. The script may need an update. Check Greasyfork!',
+            warnFewMatches: 'Warning: very few items matched. The script may need an update. Check GitHub!',
             infoWhatH: '\ud83c\udfaf What does this do?',
             infoWhat: 'Imports your Fortnite locker and Sprites collection (owned + mastered across seasons) to fortnite.gg with one click directly from Epic Games.',
             infoSafeH: '\ud83d\udd10 Is this safe?',
@@ -97,13 +101,13 @@
             totalWord: 'total', addedWord: 'added',
             continueBtn: 'Continue',
             shareLocker: 'Share your locker',
-            shareText1: 'Check out my Fortnite locker! \ud83c\udf92 {N} items:', shareText2: 'Want to import your locker too? Free, one click:',
+            shareText1: 'Check out my Fortnite locker! \ud83c\udf92 {N} items:', shareText2: 'Want to import your locker or Sprites too? Free, one click:',
             copiedShort: 'Copied!',
             epicApiError: 'Epic API error ({n})', copy: 'Copy',
             updatedTo: '\u2728 Updated to v',
             restartTour: 'Restart tour',
-            tourGo: '\ud83d\udc4b Welcome! This tool imports your Fortnite locker to fortnite.gg. Click "To My Locker" to begin.',
-            tour0: '\ud83d\udc4b Welcome! This panel imports your Fortnite locker to fortnite.gg. Step 1: Click "Connect Epic Account".',
+            tourGo: '\ud83d\udc4b Welcome! This tool imports your Fortnite locker and Sprites to fortnite.gg. Open Locker or Sprites to begin.',
+            tour0: '\ud83d\udc4b Welcome! This panel imports your Fortnite locker and Sprites to fortnite.gg. Step 1: Click "Connect Epic Account".',
             tour1: 'Step 2: Login on Epic\u2019s website in the new tab, then come back here.',
             tour2: 'Step 3: Connected! Now click "Import Locker" and lean back.',
             tour3: '\ud83c\udf89 That\u2019s it! Your locker is now on fortnite.gg. Enjoy!',
@@ -921,7 +925,7 @@
         if (!foot || $('fngg-upd')) {return;}
         var a = document.createElement('a');
         a.id = 'fngg-upd';
-        a.href = GF_URL;
+        a.href = INSTALL_URL;
         a.target = '_blank';
         a.textContent = t('updateAvail');
         a.style.color = '#f0db4f';
@@ -937,8 +941,19 @@
     function validVersion(v) { return typeof v === 'string' && /^\d+(\.\d+)*$/.test(v); }
 
     function checkForUpdate() {
-        // Forked with Sprites support: skip upstream Greasyfork auto-update nagging so upstream doesn't overwrite this fork.
-        return;
+        var cached = GM_getValue('latestVersion', '0');
+        if (validVersion(cached) && isNewerVersion(cached, VERSION)) {showUpdateHint();}
+        var last = parseInt(GM_getValue('lastUpdateCheck', '0'), 10) || 0;
+        if (Date.now() - last < UPDATE_CHECK_INTERVAL) {return;}
+        GM_setValue('lastUpdateCheck', String(Date.now()));
+        http('GET', INSTALL_URL, {}, null, LOCALE_TIMEOUT).then(function(r) {
+            if (r.status !== 200 || typeof r.data !== 'string') {return;}
+            var m = r.data.match(/@version\s+([\d.]+)/);
+            if (!m || !validVersion(m[1])) {return;}
+            GM_setValue('latestVersion', m[1]);
+            if (isNewerVersion(m[1], VERSION)) {showUpdateHint();}
+            else {removeUpdateHint();}
+        }).catch(function() {});
     }
 
     // Maps a fine-grained item type to its broad, translated category label.
@@ -1743,7 +1758,7 @@
 
         var wm = document.createElement('div');
         wm.id = 'fngg-watermark';
-        wm.innerHTML = '<div class="wm-credit">Based on <a href="https://github.com/ItsReepze/fngg-locker-importer" target="_blank">Reepze</a> · Sprites fork</div>' +
+        wm.innerHTML = '<div class="wm-credit"><a href="' + REPO_URL + '" target="_blank">andreisugu</a> · based on <a href="https://github.com/ItsReepze/fngg-locker-importer" target="_blank">Reepze</a></div>' +
             '<div class="wm-disc">Not affiliated with Epic Games or fortnite.gg · v' + VERSION + '</div>';
         document.body.appendChild(wm);
 
@@ -1977,7 +1992,7 @@
         tab.onclick = togglePanel;
 
         $('sharebtn').onclick = function() {
-            navigator.clipboard.writeText(GF_URL).then(function() {
+            navigator.clipboard.writeText(REPO_URL).then(function() {
                 toast(t('linkCopied'), 'ok');
             }, function() { toast(t('couldntCopy'), 'err'); });
         };
@@ -2059,10 +2074,10 @@
                     var t1 = shareTpl.replace('{N}', sm.dataset.count || '');
                     var t2 = t('shareText2');
                     var tags = '#Fortnite #FortniteGG';
-                    var full = t1 + ' ' + lurl + '\n\n' + t2 + ' ' + GF_URL + ' ' + tags;
+                    var full = t1 + ' ' + lurl + '\n\n' + t2 + ' ' + REPO_URL + ' ' + tags;
                     var enc = encodeURIComponent;
                     var s = b.dataset.s;
-                    if (s === 'x') {window.open('https://twitter.com/intent/tweet?text=' + enc(t1.replace(/:$/, '!') + '\n\n' + t2 + ' ' + GF_URL + ' ' + tags) + '&url=' + enc(lurl), '_blank');}
+                    if (s === 'x') {window.open('https://twitter.com/intent/tweet?text=' + enc(t1.replace(/:$/, '!') + '\n\n' + t2 + ' ' + REPO_URL + ' ' + tags) + '&url=' + enc(lurl), '_blank');}
                     else if (s === 'reddit') {window.open('https://www.reddit.com/submit?url=' + enc(lurl) + '&title=' + enc(t1.replace(':', '') + ' ' + tags), '_blank');}
                     else if (s === 'wa') {window.open('https://wa.me/?text=' + enc(full), '_blank');}
                     else {navigator.clipboard.writeText(full).then(function() { toast(t('copiedShort'), 'ok'); }, function() { toast(t('couldntCopy'), 'err'); });}
@@ -2506,7 +2521,7 @@
 
             var kvList = function(o) { return Object.keys(o).sort(function(a, b) { return o[b] - o[a]; }).map(function(k) { return k + '=' + o[k]; }).join(', ') || '-'; };
             var report =
-                'FNGG Locker Importer v' + VERSION + '\n' +
+                'FNGG Locker & Sprites Importer v' + VERSION + '\n' +
                 'Date: ' + new Date().toISOString() + '\n' +
                 'Language: ' + LANG + '\n' +
                 'Browser: ' + navigator.userAgent + '\n' +

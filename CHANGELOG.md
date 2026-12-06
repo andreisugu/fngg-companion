@@ -1,5 +1,10 @@
 # Changelog
 
+## v4.2.1 (2026-12-06) — Fork Metadata & Docs Update
+- Updated userscript metadata (`@namespace`, `@author`, `@homepageURL`, `@supportURL`, `@updateURL`, `@downloadURL`), share links, locale base URL, and update checks to point to `andreisugu/fngg-locker-importer`
+- Removed unused `@connect greasyfork.org` permission
+- Updated `README.md`, `SECURITY.md`, `GREASYFORK-DESCRIPTION.md`, and `LICENSE` to accurately document the fork and its Epic Magpie / EOS endpoints while crediting upstream `ItsReepze`
+
 ## v4.2.0 (2026-12-06) — Sprites Importer Fork
 - Added: Native **Sprites Importer** on `fortnite.gg/sprites` (`IS_SPRITES`) using Epic Games' official Magpie inventory API directly (`Switch → PC → EOS → Magpie`) with zero paid/third-party relay APIs
 - Added: Full support for Chapter 7 Season 3 (`41`), Chapter 7 Season 4 (`42`), Chapter 7 Mini-Season (`43`), and Chapter 8 Season 1 (`44`), matching owned (`level=1`) and mastered (`level=5`) states with 100% catalog coverage (359/359)

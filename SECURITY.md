@@ -17,7 +17,7 @@
   - **fortnite.gg** (`fortnite.gg`, `www.fortnite.gg` — including `/api/items.json` and `/api/sprites.json`)
   - **fortnite-api.com** (public cosmetics catalog metadata)
   - **cdnjs.cloudflare.com** (`pako` compression library for locker import URLs; automatically falls back to native browser `CompressionStream('deflate-raw')` if blocked)
-  - **raw.githubusercontent.com** (strictly anonymous `GET` with zero credentials/cookies/tokens: UI translation files, version check, `sprites-config.json` from `andreisugu/fngg-companion`, and — **only** when `fortnite.gg/sprites` displays a brand-new season not yet covered by built-in/remote config — inert regex-only UUIDv4 extraction capped at 12 UUIDs / 200 KB from 3 public open-source Sprite tracker repos; discovered UUIDs are denylist-filtered, never executed, never trusted to delete entries under Exact Sync, and passed only to Epic's read-only Magpie endpoint)
+  - **raw.githubusercontent.com** (strictly anonymous `GET` with zero credentials/cookies/tokens, pointing exclusively at `andreisugu/fngg-companion`: UI translation JSON files, version check, and `sprites-config.json` — zero third-party repos are contacted by the userscript)
 
 ## Verifying the script yourself
 

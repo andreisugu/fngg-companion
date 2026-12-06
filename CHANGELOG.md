@@ -1,5 +1,9 @@
 # Changelog
 
+## v4.5.3 (2026-12-06) — Stricter Runtime Security Boundary
+- Removed third-party GitHub discovery URLs from `fngg-companion.user.js` so the browser userscript only reads `sprites-config.json` from `andreisugu/fngg-companion` (100% GreasyFork-clean, zero third-party repo calls at runtime)
+- Kept third-party Sprite module UUID discovery strictly inside the PR-only GitHub Action (`.github/workflows/sync-sprites-config.yml`) and upgraded its schedule to daily (`06:17 UTC`) for faster PR turnaround on new seasons
+
 ## v4.5.2 (2026-12-06) — GreasyFork Header Compliance
 - Removed hardcoded `@updateURL` and `@downloadURL` metadata tags so GreasyFork GitHub sync can inject its own canonical update URLs while direct GitHub installs continue to auto-update cleanly
 

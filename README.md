@@ -6,7 +6,7 @@
 
 [![Install from GreasyFork](https://img.shields.io/badge/Install-GreasyFork-670000?style=for-the-badge)](https://greasyfork.org/en/scripts/609431-fortnite-gg-companion)
 [![Install Direct](https://img.shields.io/badge/Install-GitHub%20Raw-22c55e?style=for-the-badge)](https://raw.githubusercontent.com/andreisugu/fngg-companion/main/fngg-companion.user.js)
-[![Version](https://img.shields.io/badge/Version-4.5.2-f0db4f?style=for-the-badge)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Version-4.5.3-f0db4f?style=for-the-badge)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/License-MIT-3b82f6?style=for-the-badge)](LICENSE)
 
 [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/andreisugu)
@@ -60,7 +60,7 @@ No `.exe` downloads · No password sharing · No paid third-party APIs · Single
   - **Seasons to sync:** `All Seasons` (default) or `Active Season Filter`.
   - **Upgrade only** (default) adds missing sprites and upgrades Owned → Mastered without touching manual ticks; opt-in **Exact sync** mirrors Epic completely (and never wipes seasons that failed to fetch).
   - **Fast adaptive sync:** Runs a bounded 4-worker `POST /sprites` pool that automatically throttles down on `429`/`5xx` and stops immediately if Cloudflare requests a check.
-- **Built for low maintenance:** New mid-season sprites and brand-new variant names map automatically via `/api/sprites.json`. A weekly GitHub Action checks for newly published season UUIDs and opens a PR against [`sprites-config.json`](sprites-config.json) for 1-click review, the script can also auto-discover new UUIDv4s on demand if a brand-new season drops mid-week (zero credentials sent), and you can always paste `season:uuid` directly into **Settings → Extra Magpie module IDs**.
+- **Built for low maintenance:** New mid-season sprites and brand-new variant names map automatically via `/api/sprites.json`. A daily PR-only GitHub Action checks for newly published season UUIDs and opens a PR against [`sprites-config.json`](sprites-config.json) for 1-click review — the userscript itself only reads your own `sprites-config.json` (zero third-party repos contacted at runtime), and you can also paste `season:uuid` directly into **Settings → Extra Magpie module IDs**.
 
 ### 🎁 Free Cosmetics Auto-Complete (`/free-cosmetics`)
 - **One-click completion:** Adds an **Auto-mark owned as completed** button right under `Show completed` (and in the Companion side panel).
@@ -85,7 +85,7 @@ Security comes first — see [SECURITY.md](SECURITY.md) for the complete endpoin
 | **Read-only on Epic Games** | Performs **zero write actions** on your Epic account (cannot buy items, gift, or edit settings). |
 | **Active session revocation** | Temporary Epic PC tokens (used for Sprites) are revoked immediately in `finally`; Switch tokens expire in ~2 hours and are revoked on logout / auto-logout. |
 | **No third-party relays** | Your Epic tokens and account IDs **only** go to `*.epicgames.com` and `api.epicgames.dev`. |
-| **Hardened external reads** | Remote config & on-demand future-season discovery send zero credentials, enforce strict UUIDv4 + denylist + 200 KB / 12-UUID caps, use null-prototype objects, and never execute remote code. |
+| **Hardened external reads** | Remote config reads only `andreisugu/fngg-companion/sprites-config.json` (zero credentials, zero third-party repos contacted by the browser script, strict UUIDv4 + denylist + null-prototype validation). |
 | **100% auditable** | Everything lives in a single unobfuscated file: [`fngg-companion.user.js`](fngg-companion.user.js). |
 
 > [!WARNING]
@@ -111,7 +111,7 @@ Toggle any single Sprite checkbox manually on `fortnite.gg/sprites`, complete th
 <summary><strong>What happens when Epic releases new Sprites or a new Fortnite season?</strong></summary>
 
 - **Mid-season sprites & new variant names:** Work automatically via `fortnite.gg/api/sprites.json`.
-- **New Fortnite season:** When a new season appears on `fortnite.gg/sprites`, Companion checks [`sprites-config.json`](sprites-config.json) and public community trackers for the new Magpie module UUID. You can also paste `season:uuid` manually in **⚙ Settings → Sprites → Extra Magpie module IDs**.
+- **New Fortnite season:** A daily PR-only GitHub Action checks for new season Magpie module UUIDs and opens a PR against [`sprites-config.json`](sprites-config.json) for 1-click approval (no userscript update needed once merged). You can also paste `season:uuid` manually in **⚙ Settings → Sprites → Extra Magpie module IDs** anytime.
 </details>
 
 <details>

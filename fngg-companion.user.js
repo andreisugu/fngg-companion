@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Fortnite.gg Companion
 // @namespace    https://github.com/andreisugu/fngg-companion
-// @version      4.5.2
+// @version      4.5.3
 // @description  All-in-one browser companion for Fortnite.gg: Locker import, direct Epic Sprites sync (owned + mastered), Free Cosmetics auto-complete, Wishlist tools & more
 // @author       andreisugu (based on ItsReepze's fngg-locker-importer)
 // @homepageURL  https://github.com/andreisugu/fngg-companion
@@ -31,12 +31,11 @@
 (function() {
     'use strict';
 
-    var VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '4.5.2';
+    var VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '4.5.3';
     var REPO_URL = 'https://github.com/andreisugu/fngg-companion';
     var INSTALL_URL = 'https://raw.githubusercontent.com/andreisugu/fngg-companion/main/fngg-companion.user.js';
     var SPRITES_CONFIG_URL = 'https://raw.githubusercontent.com/andreisugu/fngg-companion/main/sprites-config.json';
     var SPRITES_CONFIG_TTL = 43200000;
-    var SPRITES_DISCOVERY_TTL = 21600000;
     var SESSION_TIMEOUT = 7200000;
     var POLL_INTERVAL = 3000;
     var REQUEST_TIMEOUT = 20000;
@@ -309,15 +308,7 @@
         special: 'specialevent', specialevent: 'specialevent'
     };
     var UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-    var UUIDV4_GLOBAL_RE = /\b[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\b/gi;
     var SAFE_ALIAS_RE = /^[a-z0-9_-]{1,32}$/;
-    var MAX_DISCOVERED_UUIDS = 12;
-    var MAX_REMOTE_CONFIG_BYTES = 200000;
-    var SPRITE_DISCOVERY_SOURCES = [
-        'https://raw.githubusercontent.com/Czekoloczek/DuszkiFortnite/main/pocketbase/pb_hooks/duszki_epic.js',
-        'https://raw.githubusercontent.com/ahmed5939/penny-launcher/main/src/config/fortnite/sprite-modules.ts',
-        'https://raw.githubusercontent.com/RTantrumR/FortniteSpriteTracker/main/data/sprites.json'
-    ];
     var NON_SPRITE_UUIDS = {
         '62a9473a-2dca-46b2-9ccf-17577fcf42d7': true,
         '0a2449a2-001a-451e-afec-3e812901c4d7': true,
@@ -2769,7 +2760,7 @@
         return extra;
     }
 
-    function getActiveSpriteModules(remoteModules, discoveredIds) {
+    function getActiveSpriteModules(remoteModules) {
         var list = [];
         var seen = Object.create(null);
         var i, m, id;
@@ -2777,7 +2768,7 @@
             m = SPRITE_MODULES[i];
             id = m.id.toLowerCase();
             seen[id] = true;
-            list.push({ season: m.season, label: m.label, id: id, discovered: false });
+            list.push({ season: m.season, label: m.label, id: id, optional: false });
         }
         if (Array.isArray(remoteModules)) {
             for (i = 0; i < remoteModules.length; i++) {
@@ -2788,7 +2779,7 @@
                 var rs = (m.season && /^[a-z0-9_-]{1,12}$/i.test(String(m.season))) ? String(m.season) : '*';
                 var rl = (m.label && typeof m.label === 'string') ? m.label.slice(0, 24) : (rs === '*' ? 'Remote' : ('S' + rs));
                 seen[id] = true;
-                list.push({ season: rs, label: rl, id: id, discovered: false });
+                list.push({ season: rs, label: rl, id: id, optional: rs === '*' });
             }
         }
         var extra = parseExtraSpriteModules(getSettings().spriteExtraModules || '');
@@ -2796,17 +2787,7 @@
             m = extra[i];
             if (NON_SPRITE_UUIDS[m.id] || seen[m.id]) {continue;}
             seen[m.id] = true;
-            list.push({ season: m.season, label: m.label, id: m.id, discovered: false });
-        }
-        if (Array.isArray(discoveredIds)) {
-            var addedDiscovered = 0;
-            for (i = 0; i < discoveredIds.length && addedDiscovered < MAX_DISCOVERED_UUIDS; i++) {
-                id = String(discoveredIds[i] || '').toLowerCase();
-                if (!UUID_RE.test(id) || NON_SPRITE_UUIDS[id] || seen[id]) {continue;}
-                seen[id] = true;
-                addedDiscovered++;
-                list.push({ season: '*', label: 'Auto', id: id, discovered: true });
-            }
+            list.push({ season: m.season, label: m.label, id: m.id, optional: m.season === '*' });
         }
         return list;
     }
@@ -2828,20 +2809,6 @@
                 if (!SAFE_ALIAS_RE.test(ak) || !SAFE_ALIAS_RE.test(av)) {continue;}
                 out[ak] = av;
             }
-        }
-        return out;
-    }
-
-    function extractCandidateUuidsFromText(text, excludeMap) {
-        if (!text || typeof text !== 'string' || text.length > MAX_REMOTE_CONFIG_BYTES) {return [];}
-        var matches = text.match(UUIDV4_GLOBAL_RE) || [];
-        var seen = Object.create(null);
-        var out = [];
-        for (var i = 0; i < matches.length && out.length < MAX_DISCOVERED_UUIDS; i++) {
-            var id = matches[i].toLowerCase();
-            if (NON_SPRITE_UUIDS[id] || (excludeMap && excludeMap[id]) || seen[id]) {continue;}
-            seen[id] = true;
-            out.push(id);
         }
         return out;
     }
@@ -2885,35 +2852,6 @@
         return (cached && cached.data) ? cached.data : { modules: [], variantAliases: {} };
     }
 
-    async function discoverCommunitySpriteUuids(existingMap) {
-        var cached = null;
-        try { cached = JSON.parse(GM_getValue('spritesDiscoveredCache', 'null')); } catch(e) {}
-        if (cached && cached.ts && Date.now() - cached.ts < SPRITES_DISCOVERY_TTL && Array.isArray(cached.ids)) {
-            return cached.ids;
-        }
-        var found = [];
-        var seen = Object.create(null);
-        var k;
-        if (existingMap) {
-            for (k in existingMap) { if (existingMap[k]) {seen[k] = true;} }
-        }
-        for (var si = 0; si < SPRITE_DISCOVERY_SOURCES.length && found.length < MAX_DISCOVERED_UUIDS; si++) {
-            try {
-                // Strictly anonymous public GET (zero credentials/tokens) and inert regex-only UUIDv4 extraction
-                var r = await http('GET', SPRITE_DISCOVERY_SOURCES[si], {}, null, LOCALE_TIMEOUT);
-                if (r.status !== 200) {continue;}
-                var rawText = typeof r.data === 'string' ? r.data : JSON.stringify(r.data || '');
-                var ids = extractCandidateUuidsFromText(rawText, seen);
-                for (var ji = 0; ji < ids.length && found.length < MAX_DISCOVERED_UUIDS; ji++) {
-                    seen[ids[ji]] = true;
-                    found.push(ids[ji]);
-                }
-            } catch(e) {}
-        }
-        try { GM_setValue('spritesDiscoveredCache', JSON.stringify({ ts: Date.now(), ids: found })); } catch(e) {}
-        return found;
-    }
-
     async function resolveSpriteModulesForCards(cards) {
         var remoteCfg = { modules: [], variantAliases: {} };
         try {
@@ -2921,28 +2859,20 @@
             if (c && c.data) {remoteCfg = c.data;}
         } catch(e) {}
 
-        var modules = getActiveSpriteModules(remoteCfg.modules, null);
+        var modules = getActiveSpriteModules(remoteCfg.modules);
         var uncovered = findUncoveredDomSeasons(cards, modules);
-        var discoveredIds = [];
 
         if (uncovered.length > 0) {
             setStatus(t('spritesDiscovering'));
             remoteCfg = await loadRemoteSpritesConfig(true);
-            modules = getActiveSpriteModules(remoteCfg.modules, null);
+            modules = getActiveSpriteModules(remoteCfg.modules);
             uncovered = findUncoveredDomSeasons(cards, modules);
-            if (uncovered.length > 0) {
-                var knownMap = Object.create(null);
-                for (var i = 0; i < modules.length; i++) {knownMap[modules[i].id] = true;}
-                discoveredIds = await discoverCommunitySpriteUuids(knownMap);
-                modules = getActiveSpriteModules(remoteCfg.modules, discoveredIds);
-            }
         }
 
         return {
             modules: modules,
             variantMap: sanitizeVariantAliases(remoteCfg.variantAliases),
-            uncoveredSeasons: uncovered,
-            discoveredCount: discoveredIds.length
+            uncoveredSeasons: uncovered
         };
     }
 
@@ -3258,9 +3188,9 @@
             var invHeaders = { 'Authorization': 'Bearer ' + eosAccessToken };
 
             var primaryModules = [];
-            var discoveredModules = [];
+            var optionalModules = [];
             for (var pi = 0; pi < modules.length; pi++) {
-                if (modules[pi].discovered) {discoveredModules.push(modules[pi]);}
+                if (modules[pi].optional) {optionalModules.push(modules[pi]);}
                 else {primaryModules.push(modules[pi]);}
             }
 
@@ -3299,7 +3229,7 @@
             }
 
             await queryModuleGroup(primaryModules, true);
-            await queryModuleGroup(discoveredModules, false);
+            await queryModuleGroup(optionalModules, false);
 
             return {
                 expired: false,
@@ -3532,7 +3462,6 @@
                 'Date: ' + new Date().toISOString() + '\n' +
                 'Scope: ' + scopeSeason + ' | ExactSync: ' + exactSync + ' | PageMode: ' + ownState.mode + '\n' +
                 'Modules fetched: ' + epicRes.fetchedIds.length + '/' + modules.length +
-                (resolved.discoveredCount ? ' (+' + resolved.discoveredCount + ' auto-discovered)' : '') +
                 (epicRes.failedModules.length ? ' (failed: ' + epicRes.failedModules.join(', ') + ')' : '') + '\n' +
                 (resolved.uncoveredSeasons.length ? 'Uncovered DOM seasons: ' + resolved.uncoveredSeasons.join(', ') + ' (paste season:uuid in Settings if not yet published)\n' : '') +
                 'fngg /api/sprites.json entries: ' + spritesApiIndex.count + ' | DOM cards: ' + ownState.cards.length + '\n' +

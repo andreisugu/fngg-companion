@@ -2,8 +2,8 @@ name: Sync Sprites Config
 
 on:
   schedule:
-    # Weekly on Monday at 06:17 UTC
-    - cron: '17 6 * * 1'
+    # Daily at 06:17 UTC
+    - cron: '17 6 * * *'
   workflow_dispatch:
 
 permissions:

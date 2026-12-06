@@ -26,6 +26,7 @@ The entire userscript is a single unobfuscated file ([`fngg-companion.user.js`](
 ## Official sources
 
 Only install Fortnite.gg Companion from:
+- https://greasyfork.org/en/scripts/609431-fortnite-gg-companion
 - https://github.com/andreisugu/fngg-companion
 - https://raw.githubusercontent.com/andreisugu/fngg-companion/main/fngg-companion.user.js
 

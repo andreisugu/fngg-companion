@@ -4,7 +4,8 @@
 
 **An all-in-one, 100% free browser companion for [fortnite.gg](https://fortnite.gg) — 1-click Locker import, direct Epic Sprites sync, Free Cosmetics auto-complete, Wishlist tools, Account Stats, and Filter Presets.**
 
-[![Install Userscript](https://img.shields.io/badge/Install-Userscript-22c55e?style=for-the-badge)](https://raw.githubusercontent.com/andreisugu/fngg-companion/main/fngg-companion.user.js)
+[![Install from GreasyFork](https://img.shields.io/badge/Install-GreasyFork-670000?style=for-the-badge)](https://greasyfork.org/en/scripts/609431-fortnite-gg-companion)
+[![Install Direct](https://img.shields.io/badge/Install-GitHub%20Raw-22c55e?style=for-the-badge)](https://raw.githubusercontent.com/andreisugu/fngg-companion/main/fngg-companion.user.js)
 [![Version](https://img.shields.io/badge/Version-4.5.2-f0db4f?style=for-the-badge)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/License-MIT-3b82f6?style=for-the-badge)](LICENSE)
 
@@ -33,7 +34,9 @@ No `.exe` downloads · No password sharing · No paid third-party APIs · Single
 1. **Install a userscript manager** (desktop Chrome, Firefox, Edge, or Brave):
    - Chrome / Edge / Brave: [Tampermonkey](https://www.tampermonkey.net/)
    - Firefox: [Tampermonkey](https://addons.mozilla.org/en-US/firefox/addon/tampermonkey/) or [Violentmonkey](https://violentmonkey.github.io/)
-2. **Install Fortnite.gg Companion:** [**Click here and press "Install"**](https://raw.githubusercontent.com/andreisugu/fngg-companion/main/fngg-companion.user.js)
+2. **Install Fortnite.gg Companion:**
+   - [**Install from GreasyFork**](https://greasyfork.org/en/scripts/609431-fortnite-gg-companion) *(recommended)*
+   - or [**Install directly from GitHub**](https://raw.githubusercontent.com/andreisugu/fngg-companion/main/fngg-companion.user.js)
 3. **Open [fortnite.gg](https://fortnite.gg)** while signed into your `fortnite.gg` account — the Companion panel appears on the right (and inline tools appear automatically on `/free-cosmetics`).
 
 > [!IMPORTANT]
@@ -86,7 +89,7 @@ Security comes first — see [SECURITY.md](SECURITY.md) for the complete endpoin
 | **100% auditable** | Everything lives in a single unobfuscated file: [`fngg-companion.user.js`](fngg-companion.user.js). |
 
 > [!WARNING]
-> Only install from [`andreisugu/fngg-companion`](https://github.com/andreisugu/fngg-companion) (or [`ItsReepze/fngg-locker-importer`](https://github.com/ItsReepze/fngg-locker-importer) for the original locker-only script).
+> Only install from [GreasyFork (`609431`)](https://greasyfork.org/en/scripts/609431-fortnite-gg-companion) or [`andreisugu/fngg-companion`](https://github.com/andreisugu/fngg-companion) (or [`ItsReepze/fngg-locker-importer`](https://github.com/ItsReepze/fngg-locker-importer) for the original locker-only script).
 
 ---
 

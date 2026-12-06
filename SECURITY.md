@@ -11,12 +11,12 @@
   - **Import Locker** opens fortnite.gg's `?import=` flow for your locker.
   - **Import Sprites** sends same-origin `POST /sprites` updates for your Sprites collection.
   - **Clear owned** (in Account Stats) removes already-owned items from your fortnite.gg wishlist after confirmation.
-- **No third-party relays or analytics:** Nothing leaves your browser to any paid API or third-party backend. Network requests go strictly to:
+- **No third-party relays or analytics:** Your Epic tokens and account IDs **never** leave your browser to any third party. Network requests go strictly to:
   - **Epic Games** (`account-public-service-prod.ol.epicgames.com`, `fortnite-public-service-prod11.ol.epicgames.com`, `lightswitch-public-service-prod.ol.epicgames.com`, `api.epicgames.dev`, `fngw-svc-gc-livefn.ol.epicgames.com`)
-  - **fortnite.gg** (`fortnite.gg`, `www.fortnite.gg`)
+  - **fortnite.gg** (`fortnite.gg`, `www.fortnite.gg` — including `/api/items.json` and `/api/sprites.json`)
   - **fortnite-api.com** (public cosmetics catalog metadata)
   - **cdnjs.cloudflare.com** (`pako` compression library for locker import URLs)
-  - **raw.githubusercontent.com** (optional UI translation JSON files and version check from `andreisugu/fngg-locker-importer`)
+  - **raw.githubusercontent.com** (strictly anonymous `GET` with zero credentials/cookies/tokens: UI translation files, version check, `sprites-config.json` from `andreisugu/fngg-locker-importer`, and — **only** when `fortnite.gg/sprites` displays a brand-new season not yet covered by built-in/remote config — inert regex-only UUIDv4 extraction capped at 12 UUIDs / 200 KB from 3 public open-source Sprite tracker repos; discovered UUIDs are denylist-filtered, never executed, never trusted to delete entries under Exact Sync, and passed only to Epic's read-only Magpie endpoint)
 
 ## Verifying the script yourself
 

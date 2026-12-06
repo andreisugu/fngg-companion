@@ -1,5 +1,10 @@
 # Changelog
 
+## v4.4.0 (2026-12-06) — Future-Proof Sprites Lookup, Safe Auto-Discovery & Parallel Sync
+- Added: Direct same-origin `fortnite.gg/api/sprites.json` lookup (with DOM fallback) so future mid-season sprites and brand-new variant names map accurately with zero script updates
+- Added: [`sprites-config.json`](sprites-config.json) remote config + on-demand, zero-credential community UUIDv4 discovery (runs only when `fortnite.gg/sprites` displays a newer uncovered season; strictly denylist-filtered, capped at 12 UUIDs / 200 KB, prototype-safe, and never allowed to wipe seasons under Exact Sync)
+- Improved: Switched Sprites `POST /sprites` syncing from sequential to a bounded 4-worker adaptive pool (~4–5× faster on big syncs) that automatically throttles down to sequential backoff on `429`/`5xx` and aborts immediately on Cloudflare challenges
+
 ## v4.3.0 (2026-12-06) — Free Cosmetics Auto-Complete
 - Added: One-click **Auto-mark owned as completed** button on `fortnite.gg/free-cosmetics` (both inline below `Show completed` and in the floating panel) using your `fortnite.gg` locker
 - Added: Persistent **Include partials** toggle to also mark challenges where you own at least one listed cosmetic

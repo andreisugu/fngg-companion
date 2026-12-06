@@ -5,7 +5,7 @@
 **Import your entire Fortnite locker and Sprites collection (owned + mastered across seasons) to [fortnite.gg](https://fortnite.gg) with one click.**
 
 [![Install](https://img.shields.io/badge/Install-Userscript-22c55e?style=for-the-badge)](https://raw.githubusercontent.com/andreisugu/fngg-locker-importer/main/fngg-locker-importer.user.js)
-[![Version](https://img.shields.io/badge/Version-4.3.0-f0db4f?style=for-the-badge)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Version-4.4.0-f0db4f?style=for-the-badge)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/License-MIT-3b82f6?style=for-the-badge)](LICENSE)
 
 [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/andreisugu)
@@ -20,9 +20,10 @@ No downloads. No `.exe` files. No password sharing. No paid third-party APIs. Ru
 
 ### Sprites Importer (added in this fork)
 - **One-click Sprites sync (100% free, direct to Epic):** Reads your Sprites directly from Epic Games' Magpie inventory service using the exact same Epic Device Code login — no paid API keys, no relay servers
-- **Owned + Mastered across all seasons:** Full support for **C7 S3 (`41`)**, **C7 S4 (`42`)**, **C7 MS (`43`)**, and **C8 S1 (`44`)**, syncing both Owned (`level=1`) and Mastered (`level=5`) status
+- **Owned + Mastered across all seasons:** Full support for **C7 S3 (`41`)**, **C7 S4 (`42`)**, **C7 MS (`43`)**, and **C8 S1 (`44`)**, syncing both Owned (`level=1`) and Mastered (`level=5`) status using `fortnite.gg`'s official `/api/sprites.json` map (with DOM fallback)
+- **Low-maintenance future-season support:** Automatically picks up new mid-season sprites & variant names via `/api/sprites.json`; when a brand-new Fortnite season appears on `fortnite.gg/sprites`, checks [`sprites-config.json`](sprites-config.json) and safely extracts any newly published UUIDv4 module IDs from public community trackers (read-only, zero credentials sent), plus a manual **Extra Magpie module IDs** override in Settings
+- **Fast, polite adaptive syncing:** Syncs changed sprites with a bounded 4-worker pool that automatically throttles down to sequential backoff on `429`/`5xx` and stops immediately on Cloudflare checks
 - **Safe defaults & flexible settings:** Defaults to **Upgrade only** (adds missing owned sprites and upgrades owned → mastered without deleting manual edits), with an opt-in **Exact sync (remove missing)** toggle and **All Seasons / Active Season Filter** scope
-- **Future-season ready:** Add new Magpie module UUIDs right from Settings (`season:uuid`) without waiting for a script update
 - **Works anywhere on `/sprites`:** Handles your own `/sprites` page, Compare mode, and shared `/sprites?id=...` links, with live card updates, Cloudflare challenge protection, and a quick `Locker ↔ Sprites` panel switcher
 
 ### Free Cosmetics Auto-Complete (added in this fork)
@@ -80,8 +81,8 @@ Yes — see [SECURITY.md](SECURITY.md) for the full endpoint breakdown:
 
 ## ❓ FAQ
 
-**Why does a big first-time Sprites import take ~15–30 seconds?**
-Unlike `/locker`, `fortnite.gg/sprites` does not have a bulk `?import=` endpoint — each updated sprite has to be saved via its own `POST /sprites` request. The script intentionally spaces those requests politely to avoid triggering Cloudflare rate limits. After your first sync, only newly unlocked or mastered sprites are sent, so future syncs take ~1–2 seconds.
+**Why does a big first-time Sprites import take a few seconds?**
+Unlike `/locker`, `fortnite.gg/sprites` does not have a bulk `?import=` endpoint — each updated sprite has to be saved via its own `POST /sprites` request. The script uses a polite 4-worker pool with automatic backoff on rate limits (`429`/`5xx`) so a big initial catch-up takes ~5–15 seconds, and subsequent syncs only send changed sprites (~1 second).
 
 **The Sprites import says Cloudflare verification is required.**
 Toggle any single Sprite checkbox manually on `fortnite.gg/sprites`, complete the quick Cloudflare check if prompted, and click **Import Sprites** again.

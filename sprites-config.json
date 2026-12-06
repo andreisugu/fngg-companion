@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "modules": [
+    { "season": "41", "label": "C7 S3", "id": "70329e8f-f377-4a73-90cf-76b7ace87a07" },
+    { "season": "42", "label": "C7 S4", "id": "828c9446-3eb8-497e-a282-d95b92243c14" },
+    { "season": "43", "label": "C7 MS", "id": "05b7e211-c684-4622-a9e2-10e6ede94d60" },
+    { "season": "44", "label": "C8 S1", "id": "9cdd0076-97b9-428c-913a-acb19654245e" }
+  ],
+  "variantAliases": {}
+}

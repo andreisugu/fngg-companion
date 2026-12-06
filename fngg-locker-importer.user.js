@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         Fortnite.gg Locker & Sprites Importer
 // @namespace    https://github.com/andreisugu/fngg-locker-importer
-// @version      4.2.2
-// @description  Import your Fortnite locker and Sprites collection (owned + mastered) to Fortnite.gg
+// @version      4.3.0
+// @description  Import your Fortnite locker and Sprites collection to Fortnite.gg, plus auto-complete owned Free Cosmetics
 // @author       andreisugu (based on ItsReepze's fngg-locker-importer)
 // @homepageURL  https://github.com/andreisugu/fngg-locker-importer
 // @supportURL   https://github.com/andreisugu/fngg-locker-importer/issues
@@ -33,7 +33,7 @@
 (function() {
     'use strict';
 
-    var VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '4.2.2';
+    var VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '4.3.0';
     var REPO_URL = 'https://github.com/andreisugu/fngg-locker-importer';
     var INSTALL_URL = 'https://raw.githubusercontent.com/andreisugu/fngg-locker-importer/main/fngg-locker-importer.user.js';
     var SESSION_TIMEOUT = 7200000;
@@ -54,6 +54,7 @@
 
     var IS_LOCKER = location.pathname.toLowerCase().indexOf('/locker') !== -1;
     var IS_SPRITES = /^\/sprites\/?$/i.test(location.pathname);
+    var IS_FREE_COSMETICS = /^\/free-cosmetics\/?$/i.test(location.pathname);
     var IS_IMPORT_PAGE = IS_LOCKER || IS_SPRITES;
     var IS_MOBILE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
@@ -211,7 +212,21 @@
             diagEosErr: 'Epic EOS API error',
             diagEosUnreach: 'Epic EOS API unreachable',
             spritesTour2: 'Step 3: Connected! Click "Import Sprites" to sync owned and mastered Sprites.',
-            spritesTour3: '\ud83c\udf89 Done! Reload the page to see your updated Sprite stats.'
+            spritesTour3: '\ud83c\udf89 Done! Reload the page to see your updated Sprite stats.',
+            fcTitle: 'Free Cosmetics',
+            fcSub: 'Mark owned challenges complete',
+            fcBtn: 'Auto-mark owned as completed',
+            fcBtnShort: 'Auto-mark Completed',
+            fcPartialsLbl: 'Include partials',
+            fcPartialsHint: 'Also mark challenges where you own at least 1 cosmetic',
+            fcChecking: 'Checking locker...',
+            fcEmptyLocker: 'Your fortnite.gg locker looks empty. Import your locker first!',
+            fcCfBlocked: 'Cloudflare check required. Open your Locker page once, then try again.',
+            fcMarked: 'Marked {n} completed',
+            fcMarkedDetail: 'Marked {n} completed ({f} full, {p} partial)',
+            fcNoneWithPartials: 'Nothing new to mark ({p} partial \u2014 enable "Include partials")',
+            fcAllDone: 'All owned challenges are already completed ({n})',
+            fcNoneFound: 'No matching owned challenges found'
         }
     };
 
@@ -876,6 +891,12 @@
         .filterhint{font-size:10px;color:#888;text-align:center;margin-top:6px;cursor:pointer;text-transform:uppercase;letter-spacing:.4px}
         .filterhint:hover{color:#f0db4f}
         [dir=rtl]{text-align:right}
+        #fngg-fc-bar{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:10px}
+        #fngg-fc-btn{padding:6px 14px 4px;font-size:14px;background:#22c55e;color:#052e16;border:none;border-radius:6px;cursor:pointer;font-weight:700;transition:filter .15s,opacity .15s}
+        #fngg-fc-btn:hover{filter:brightness(1.1)}
+        #fngg-fc-btn:disabled{opacity:.6;cursor:wait}
+        .fngg-fc-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;margin-top:6px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:8px;font-size:12px;color:#ccc;cursor:pointer;user-select:none}
+        .fngg-fc-row:hover{border-color:rgba(255,255,255,.15);color:#fff}
         [dir=rtl] .fngg-hdr,[dir=rtl] .fngg-brand,[dir=rtl] .ucard,[dir=rtl] .login-card{flex-direction:row-reverse}
         @keyframes onbpulse{0%,100%{transform:translateX(0)}50%{transform:translateX(-5px)}}
     `);
@@ -1660,8 +1681,20 @@
         }
 
         if (!IS_IMPORT_PAGE) {
-            uel.innerHTML = '<div class="ucard"><div class="ucard-placeholder">🎒</div><div class="info"><div class="name">'+t('lockerImporter')+'</div><div class="status" style="color:#888">'+t('openLockerOrSprites')+'</div></div></div>';
-            ael.innerHTML = '<div style="display:flex;flex-direction:column;gap:6px"><button class="btn btn-y" id="gobtn">'+t('toMyLocker')+'</button><button class="btn btn-g" id="gospritesbtn">'+t('toMySprites')+'</button></div>';
+            if (IS_FREE_COSMETICS) {
+                var fcPart = !!getSettings().fcIncludePartials;
+                uel.innerHTML = '<div class="ucard"><div class="ucard-placeholder">🎁</div><div class="info"><div class="name">'+t('fcTitle')+'</div><div class="status" style="color:#888">'+t('fcSub')+'</div></div></div>';
+                ael.innerHTML = '<button class="btn btn-g" id="fngg-fc-pbtn"'+(fcWorking?' disabled':'')+'>'+esc(fcWorking ? t('fcChecking') : t('fcBtnShort'))+'</button>' +
+                    '<div class="fngg-fc-row" id="fngg-fc-prow" title="'+esc(t('fcPartialsHint'))+'"><span>'+esc(t('fcPartialsLbl'))+'</span><div class="tog'+(fcPart?' on':'')+'" id="fngg-fc-ptog"></div></div>' +
+                    '<div style="display:flex;gap:6px;margin-top:8px"><button class="btn btn-x" id="gobtn" style="flex:1;margin:0;padding:8px 6px;font-size:11px">'+t('toMyLocker')+'</button><button class="btn btn-x" id="gospritesbtn" style="flex:1;margin:0;padding:8px 6px;font-size:11px">'+t('toMySprites')+'</button></div>';
+                $('fngg-fc-pbtn').onclick = runAutoCompleteFreeCosmetics;
+                $('fngg-fc-prow').onclick = function() {
+                    setFreeCosmeticsPartials(!getSettings().fcIncludePartials);
+                };
+            } else {
+                uel.innerHTML = '<div class="ucard"><div class="ucard-placeholder">🎒</div><div class="info"><div class="name">'+t('lockerImporter')+'</div><div class="status" style="color:#888">'+t('openLockerOrSprites')+'</div></div></div>';
+                ael.innerHTML = '<div style="display:flex;flex-direction:column;gap:6px"><button class="btn btn-y" id="gobtn">'+t('toMyLocker')+'</button><button class="btn btn-g" id="gospritesbtn">'+t('toMySprites')+'</button></div>';
+            }
             $('gobtn').onclick = function() {
                 var link = document.querySelector('a[href*="/locker?id="]');
                 if (link) {location.href = link.href;}
@@ -3266,10 +3299,230 @@
         }
     }
 
+    // =======================================================================
+    //  FREE COSMETICS AUTO-COMPLETE
+    // =======================================================================
+
+    var fcWorking = false;
+    var cachedFreeLockerMap = null;
+
+    function extractFreeCosmeticIds(boxEl) {
+        if (!boxEl || !boxEl.querySelectorAll) {return [];}
+        var links = boxEl.querySelectorAll('.event-rewards a[href*="/cosmetics?id="], .event-rewards a.item-icon');
+        if (!links.length) {links = boxEl.querySelectorAll('a[href*="/cosmetics?id="]');}
+        var seen = {};
+        var ids = [];
+        for (var i = 0; i < links.length; i++) {
+            var a = links[i];
+            var href = (a.getAttribute && a.getAttribute('href')) || a.href || '';
+            var m = href.match(/[?&]id=(\d+)/);
+            if (!m && a.getAttribute) {
+                var oc = a.getAttribute('onclick') || '';
+                m = oc.match(/modal\(\s*(\d+)/);
+            }
+            if (m && !seen[m[1]]) {
+                seen[m[1]] = true;
+                ids.push(m[1]);
+            }
+        }
+        return ids;
+    }
+
+    function parseLockerItemsFromHtml(html) {
+        if (!html || typeof html !== 'string') {return null;}
+        var m = html.match(/\bLockerItems\s*=\s*(\[[\s\S]*?\])/);
+        if (!m) {return null;}
+        try {
+            var arr = JSON.parse(m[1]);
+            return Array.isArray(arr) ? arr : null;
+        } catch(e) { return null; }
+    }
+
+    async function loadOwnedLockerMap() {
+        var pageArr = null;
+        try {
+            var uw = (typeof unsafeWindow !== 'undefined' && unsafeWindow.LockerItems) ? unsafeWindow.LockerItems : window.LockerItems;
+            if (Array.isArray(uw) && uw.length > 0) {pageArr = uw;}
+        } catch(e) {}
+
+        if (pageArr) {
+            var map = {};
+            for (var i = 0; i < pageArr.length; i++) {map[String(pageArr[i])] = true;}
+            cachedFreeLockerMap = map;
+            return { ok: true, map: map, count: pageArr.length };
+        }
+        if (cachedFreeLockerMap) {
+            return { ok: true, map: cachedFreeLockerMap, count: Object.keys(cachedFreeLockerMap).length };
+        }
+
+        var lkLink = document.querySelector('a[href*="/locker?id="]');
+        if (!lkLink) {
+            return { ok: false, reason: isFnggLoggedIn() ? 'empty' : 'login' };
+        }
+
+        var fetchFn = (typeof unsafeWindow !== 'undefined' && unsafeWindow.fetch) ? unsafeWindow.fetch : fetch;
+        var resp = await fetchFn(lkLink.getAttribute('href') || lkLink.href, {
+            method: 'GET', credentials: 'include', cache: 'no-cache'
+        });
+        if (resp.headers && resp.headers.get && resp.headers.get('cf-mitigated') === 'challenge') {
+            return { ok: false, reason: 'cf' };
+        }
+        if (!resp.ok) {
+            return { ok: false, reason: 'http', status: resp.status };
+        }
+        var html = await resp.text();
+        var arr = parseLockerItemsFromHtml(html);
+        if (!arr || !arr.length) {
+            return { ok: false, reason: 'empty' };
+        }
+        var fetchedMap = {};
+        for (var j = 0; j < arr.length; j++) {fetchedMap[String(arr[j])] = true;}
+        cachedFreeLockerMap = fetchedMap;
+        return { ok: true, map: fetchedMap, count: arr.length };
+    }
+
+    function evaluateFreeCosmeticsBoxes(boxes, ownedMap, includePartials) {
+        var toMark = [];
+        var fullCount = 0;
+        var partialCount = 0;
+        var partialSkipped = 0;
+        var alreadyCompleted = 0;
+
+        for (var i = 0; i < boxes.length; i++) {
+            var box = boxes[i];
+            var btn = box.querySelector ? box.querySelector('.mark-completed[data-id]') : null;
+            if (!btn) {continue;}
+            var ids = extractFreeCosmeticIds(box);
+            if (!ids.length) {continue;}
+
+            var owned = 0;
+            for (var j = 0; j < ids.length; j++) {
+                if (ownedMap[ids[j]]) {owned++;}
+            }
+            if (owned === 0) {continue;}
+
+            var isFull = owned === ids.length;
+            var isPartial = owned > 0 && owned < ids.length;
+            var alreadyDone = !!(box.classList && box.classList.contains('completed'));
+
+            if (alreadyDone) {
+                if (isFull || (includePartials && isPartial)) {alreadyCompleted++;}
+                continue;
+            }
+            if (isFull) {
+                toMark.push({ box: box, btn: btn, id: btn.dataset ? btn.dataset.id : '', kind: 'full', owned: owned, total: ids.length });
+                fullCount++;
+            } else if (isPartial) {
+                if (includePartials) {
+                    toMark.push({ box: box, btn: btn, id: btn.dataset ? btn.dataset.id : '', kind: 'partial', owned: owned, total: ids.length });
+                    partialCount++;
+                } else {
+                    partialSkipped++;
+                }
+            }
+        }
+
+        return {
+            toMark: toMark,
+            fullCount: fullCount,
+            partialCount: partialCount,
+            partialSkipped: partialSkipped,
+            alreadyCompleted: alreadyCompleted
+        };
+    }
+
+    function setFreeCosmeticsPartials(enabled) {
+        var val = !!enabled;
+        saveSetting('fcIncludePartials', val);
+        var cb = $('fngg-fc-partials');
+        if (cb) {cb.checked = val;}
+        var ptog = $('fngg-fc-ptog');
+        if (ptog) {ptog.classList.toggle('on', val);}
+    }
+
+    function paintFreeCosmeticsButtons() {
+        var pageBtn = $('fngg-fc-btn');
+        if (pageBtn) {
+            pageBtn.disabled = fcWorking;
+            pageBtn.textContent = fcWorking ? t('fcChecking') : t('fcBtn');
+        }
+        var panelBtn = $('fngg-fc-pbtn');
+        if (panelBtn) {
+            panelBtn.disabled = fcWorking;
+            panelBtn.textContent = fcWorking ? t('fcChecking') : t('fcBtnShort');
+        }
+    }
+
+    async function runAutoCompleteFreeCosmetics() {
+        if (fcWorking) {return;}
+        fcWorking = true;
+        paintFreeCosmeticsButtons();
+        try {
+            var res = await loadOwnedLockerMap();
+            if (!res.ok) {
+                if (res.reason === 'cf') {toast(t('fcCfBlocked'), 'err');}
+                else if (res.reason === 'empty') {toast(t('fcEmptyLocker'), 'err');}
+                else if (res.reason === 'http') {toast(t('fnggUnreachable') + ' (HTTP ' + res.status + ')', 'err');}
+                else {toast(t('fnggLoginFirst'), 'err');}
+                return;
+            }
+
+            var includePartials = !!getSettings().fcIncludePartials;
+            var boxes = document.querySelectorAll('.box');
+            var plan = evaluateFreeCosmeticsBoxes(boxes, res.map, includePartials);
+
+            for (var i = 0; i < plan.toMark.length; i++) {
+                plan.toMark[i].btn.click();
+            }
+
+            var marked = plan.toMark.length;
+            if (marked > 0) {
+                if (plan.partialCount > 0) {
+                    toast(t('fcMarkedDetail').replace('{n}', marked).replace('{f}', plan.fullCount).replace('{p}', plan.partialCount), 'ok');
+                } else {
+                    toast(t('fcMarked').replace('{n}', marked), 'ok');
+                }
+            } else if (!includePartials && plan.partialSkipped > 0) {
+                toast(t('fcNoneWithPartials').replace('{p}', plan.partialSkipped), 'ok');
+            } else if (plan.alreadyCompleted > 0) {
+                toast(t('fcAllDone').replace('{n}', plan.alreadyCompleted), 'ok');
+            } else {
+                toast(t('fcNoneFound'), 'ok');
+            }
+        } catch(e) {
+            toast(t('fnggUnreachable'), 'err');
+        } finally {
+            fcWorking = false;
+            paintFreeCosmeticsButtons();
+        }
+    }
+
+    function initFreeCosmeticsTools() {
+        if (!IS_FREE_COSMETICS || $('fngg-fc-bar')) {return;}
+        var showCb = $('show-completed');
+        var anchor = (showCb && showCb.closest('div')) || document.querySelector('.filters-game');
+        if (!anchor || !anchor.parentNode) {return;}
+
+        var bar = document.createElement('div');
+        bar.id = 'fngg-fc-bar';
+        bar.innerHTML = '<button type="button" class="button" id="fngg-fc-btn">' + esc(t('fcBtn')) + '</button>' +
+            '<label class="checkbox-label" title="' + esc(t('fcPartialsHint')) + '"><input id="fngg-fc-partials" class="checkbox-v2" type="checkbox"><div class="checkbox-title">' + esc(t('fcPartialsLbl')) + '</div></label>';
+        anchor.parentNode.insertBefore(bar, anchor.nextSibling);
+
+        var cb = $('fngg-fc-partials');
+        if (cb) {
+            cb.checked = !!getSettings().fcIncludePartials;
+            cb.onchange = function() { setFreeCosmeticsPartials(cb.checked); };
+        }
+        var btn = $('fngg-fc-btn');
+        if (btn) {btn.onclick = runAutoCompleteFreeCosmetics;}
+    }
+
     async function boot() {
         try { await ensureLocale(LANG); } catch(e) {}
         createUI();
         initChapterFilters();
+        initFreeCosmeticsTools();
     }
 
     if (document.readyState === 'loading') {document.addEventListener('DOMContentLoaded', boot);}

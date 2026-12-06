@@ -6,6 +6,7 @@ Fork of ItsReepze's `fngg-locker-importer`, extended with direct Epic Games Spri
 
 - **Locker Import:** Imports all your cosmetics (skins, pickaxes, emotes, wraps, banners, instruments, cars, LEGO kits, kicks, pets, and more) to your fortnite.gg locker, sorted by type and rarity, with new-item comparison and selective filters.
 - **Sprites Import:** Reads your Fortnite Sprites directly from Epic Games' Magpie inventory (C7 S3, C7 S4, C7 MS, C8 S1 + custom future-season module UUIDs in Settings) and syncs both Owned and Mastered status to `fortnite.gg/sprites`. Defaults to safe upgrade-only mode with an optional exact-sync toggle.
+- **Free Cosmetics Auto-Complete:** Adds an **Auto-mark owned as completed** button (plus an **Include partials** toggle) on `fortnite.gg/free-cosmetics` to mark challenges where you already own all (or any) of the listed cosmetics.
 - **Extras:** Account stats panel (V-Bucks, wins, season history), filter presets, clickable chapter filters, background locker check, wishlist tools, and 13 languages.
 
 ## Is this safe?

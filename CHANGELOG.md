@@ -1,5 +1,10 @@
 # Changelog
 
+## v4.3.0 (2026-12-06) — Free Cosmetics Auto-Complete
+- Added: One-click **Auto-mark owned as completed** button on `fortnite.gg/free-cosmetics` (both inline below `Show completed` and in the floating panel) using your `fortnite.gg` locker
+- Added: Persistent **Include partials** toggle to also mark challenges where you own at least one listed cosmetic
+- Safely skips boxes with zero trackable cosmetic IDs, never un-marks already completed challenges, and triggers `fortnite.gg`'s native `.mark-completed` handler so `localStorage.fngg_freecosmetics` stays 100% in sync
+
 ## v4.2.2 (2026-12-06)
 - Removed the floating bottom-right `#fngg-watermark` overlay from fortnite.gg pages
 

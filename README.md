@@ -5,7 +5,7 @@
 **Import your entire Fortnite locker and Sprites collection (owned + mastered across seasons) to [fortnite.gg](https://fortnite.gg) with one click.**
 
 [![Install](https://img.shields.io/badge/Install-Userscript-22c55e?style=for-the-badge)](https://raw.githubusercontent.com/andreisugu/fngg-locker-importer/main/fngg-locker-importer.user.js)
-[![Version](https://img.shields.io/badge/Version-4.2.2-f0db4f?style=for-the-badge)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Version-4.3.0-f0db4f?style=for-the-badge)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/License-MIT-3b82f6?style=for-the-badge)](LICENSE)
 
 [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/andreisugu)
@@ -24,6 +24,10 @@ No downloads. No `.exe` files. No password sharing. No paid third-party APIs. Ru
 - **Safe defaults & flexible settings:** Defaults to **Upgrade only** (adds missing owned sprites and upgrades owned → mastered without deleting manual edits), with an opt-in **Exact sync (remove missing)** toggle and **All Seasons / Active Season Filter** scope
 - **Future-season ready:** Add new Magpie module UUIDs right from Settings (`season:uuid`) without waiting for a script update
 - **Works anywhere on `/sprites`:** Handles your own `/sprites` page, Compare mode, and shared `/sprites?id=...` links, with live card updates, Cloudflare challenge protection, and a quick `Locker ↔ Sprites` panel switcher
+
+### Free Cosmetics Auto-Complete (added in this fork)
+- **One-click auto-mark on [`fortnite.gg/free-cosmetics`](https://fortnite.gg/free-cosmetics):** Adds an **Auto-mark owned as completed** button (both right under `Show completed` and in the side panel) that checks your `fortnite.gg` locker and marks every challenge where you already own all listed cosmetics
+- **Include partials option:** Optional **Include partials** checkbox to also mark challenges where you own at least 1 of the listed cosmetics (safely skips challenges with no trackable cosmetic IDs and never un-marks already completed items)
 
 ### Locker & Site Tools (from upstream `ItsReepze/fngg-locker-importer`)
 - **One-click locker import (8,000+ items):** Skins, pickaxes, emotes, wraps, banners, instruments, cars, LEGO kits, kicks, pets, and more — sorted by type and rarity

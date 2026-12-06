@@ -1,5 +1,10 @@
 # Changelog
 
+## v4.5.0 (2026-12-06) — Rebrand to Fortnite.gg Companion
+- Renamed project and userscript to **Fortnite.gg Companion** (`fngg-companion.user.js`) and GitHub repository to `andreisugu/fngg-companion`
+- Updated `@name`, `@namespace`, `@homepageURL`, `@supportURL`, `@updateURL`, `@downloadURL`, `SPRITES_CONFIG_URL`, `LOCALES_BASE`, panel titles, and debug report headers to `Fortnite.gg Companion`
+- Complete rewrite of `README.md`, `SECURITY.md`, and `GREASYFORK-DESCRIPTION.md` covering Locker import, direct Epic Sprites sync, Free Cosmetics auto-complete, Wishlist tools, Account Stats, and Filter Presets
+
 ## v4.4.0 (2026-12-06) — Future-Proof Sprites Lookup, Safe Auto-Discovery & Parallel Sync
 - Added: Direct same-origin `fortnite.gg/api/sprites.json` lookup (with DOM fallback) so future mid-season sprites and brand-new variant names map accurately with zero script updates
 - Added: [`sprites-config.json`](sprites-config.json) remote config + on-demand, zero-credential community UUIDv4 discovery (runs only when `fortnite.gg/sprites` displays a newer uncovered season; strictly denylist-filtered, capped at 12 UUIDs / 200 KB, prototype-safe, and never allowed to wipe seasons under Exact Sync)

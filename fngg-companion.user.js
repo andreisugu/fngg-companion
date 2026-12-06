@@ -1,13 +1,13 @@
 // ==UserScript==
-// @name         Fortnite.gg Locker & Sprites Importer
-// @namespace    https://github.com/andreisugu/fngg-locker-importer
-// @version      4.4.0
-// @description  Import your Fortnite locker and Sprites collection to Fortnite.gg, plus auto-complete owned Free Cosmetics
+// @name         Fortnite.gg Companion
+// @namespace    https://github.com/andreisugu/fngg-companion
+// @version      4.5.0
+// @description  All-in-one browser companion for Fortnite.gg: Locker import, direct Epic Sprites sync (owned + mastered), Free Cosmetics auto-complete, Wishlist tools & more
 // @author       andreisugu (based on ItsReepze's fngg-locker-importer)
-// @homepageURL  https://github.com/andreisugu/fngg-locker-importer
-// @supportURL   https://github.com/andreisugu/fngg-locker-importer/issues
-// @updateURL    https://raw.githubusercontent.com/andreisugu/fngg-locker-importer/main/fngg-locker-importer.user.js
-// @downloadURL  https://raw.githubusercontent.com/andreisugu/fngg-locker-importer/main/fngg-locker-importer.user.js
+// @homepageURL  https://github.com/andreisugu/fngg-companion
+// @supportURL   https://github.com/andreisugu/fngg-companion/issues
+// @updateURL    https://raw.githubusercontent.com/andreisugu/fngg-companion/main/fngg-companion.user.js
+// @downloadURL  https://raw.githubusercontent.com/andreisugu/fngg-companion/main/fngg-companion.user.js
 // @match        https://fortnite.gg/*
 // @icon         https://fortnite.gg/favicon.ico
 // @grant        GM_xmlhttpRequest
@@ -33,10 +33,10 @@
 (function() {
     'use strict';
 
-    var VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '4.4.0';
-    var REPO_URL = 'https://github.com/andreisugu/fngg-locker-importer';
-    var INSTALL_URL = 'https://raw.githubusercontent.com/andreisugu/fngg-locker-importer/main/fngg-locker-importer.user.js';
-    var SPRITES_CONFIG_URL = 'https://raw.githubusercontent.com/andreisugu/fngg-locker-importer/main/sprites-config.json';
+    var VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '4.5.0';
+    var REPO_URL = 'https://github.com/andreisugu/fngg-companion';
+    var INSTALL_URL = 'https://raw.githubusercontent.com/andreisugu/fngg-companion/main/fngg-companion.user.js';
+    var SPRITES_CONFIG_URL = 'https://raw.githubusercontent.com/andreisugu/fngg-companion/main/sprites-config.json';
     var SPRITES_CONFIG_TTL = 43200000;
     var SPRITES_DISCOVERY_TTL = 21600000;
     var SESSION_TIMEOUT = 7200000;
@@ -49,7 +49,7 @@
     var COSMETICS_CACHE_TTL = 86400000;
     var COSMETICS_SCHEMA_VERSION = '1';
     var UPDATE_CHECK_INTERVAL = 86400000;
-    var LOCALES_BASE = 'https://raw.githubusercontent.com/andreisugu/fngg-locker-importer/main/locales/';
+    var LOCALES_BASE = 'https://raw.githubusercontent.com/andreisugu/fngg-companion/main/locales/';
     var LOCALES_CACHE_TTL = 604800000;
     var LOCALE_TIMEOUT = 7000;
     var AVAILABLE_LANGS = ['en', 'ar', 'de', 'es', 'es-419', 'fr', 'it', 'ja', 'ko', 'pl', 'pt-BR', 'ru', 'tr'];
@@ -69,7 +69,7 @@
             waitingLogin: 'Waiting for login...', completeLogin: 'Complete login in browser',
             loginDidntOpen: 'Login page didn\u2019t open? Click here',
             loading: 'Loading...', checkingSession: 'Checking session',
-            toMyLocker: 'To My Locker', openLocker: 'Open your locker to start', lockerImporter: 'Locker & Sprites Importer',
+            toMyLocker: 'To My Locker', openLocker: 'Open your locker to start', lockerImporter: 'Fortnite.gg Companion',
             desktopOnly: 'Desktop Only', notSupportedMobile: 'Not supported on mobile',
             mobileDesc: 'This tool needs a desktop browser (Chrome, Firefox or Edge) with the Tampermonkey extension installed.',
             freeTool: 'Free tool', share: '\ud83d\udce4 Share',
@@ -94,7 +94,7 @@
             updateAvail: '\u2b06 Update', updateTitle: 'A new version is available',
             warnFewMatches: 'Warning: very few items matched. The script may need an update. Check GitHub!',
             infoWhatH: '\ud83c\udfaf What does this do?',
-            infoWhat: 'Imports your Fortnite locker and Sprites collection (owned + mastered across seasons) to fortnite.gg with one click directly from Epic Games.',
+            infoWhat: 'All-in-one companion for fortnite.gg: 1-click Locker import, direct Epic Sprites sync (owned + mastered across seasons), Free Cosmetics auto-complete, Wishlist tools, and more.',
             infoSafeH: '\ud83d\udd10 Is this safe?',
             infoSafe: '100% safe! Uses Epic\u2019s official Device Code authentication. Your password never touches this script, you login directly on Epic\u2019s website.<br><span style="color:#888">Don\u2019t take our word for it. Paste the script into any AI and ask it to audit the code.</span>',
             infoHowH: '\u26a1 How it works',
@@ -141,7 +141,7 @@
             impUnrecognized: 'Unrecognized', impDuplicates: 'Duplicates', impInvalid: 'Invalid', impNothingUnrec: 'Nothing unrecognized. All skipped items are normal backend data.',
             loginFailed: 'Login failed, please try again',
             catContrail: 'Contrails', catEmoji: 'Emoticons', catSpray: 'Sprays', catLoadingscreen: 'Loading Screens', catJamtrack: 'Jam Tracks', catInstrument: 'Instruments', catToy: 'Toys', catCompanion: 'Pets', catShoe: 'Kicks', catAura: 'Auras',
-            panelTitle: 'Locker Import', statsTitle: 'Account Stats', debugTitle: 'Debug Console', infoTitle: 'Info',
+            panelTitle: 'FNGG Companion', statsTitle: 'Account Stats', debugTitle: 'Debug Console', infoTitle: 'Info',
             debugCopyReport: 'Copy report to clipboard', debugLastImport: '📊 Last Import', debugNoImport: 'No import data yet. Run an import to see statistics.',
             debugDiagnostics: '🔧 Diagnostics', debugRunDiag: 'Run Diagnostics', debugUnrecognized: '❓ Unrecognized Items',
             debugUnrecDesc: 'Skipped backend data (quests, tokens, schedules, vehicle parts) is summarized above. That’s normal. Anything listed below couldn’t be categorized and might be worth reporting.',
@@ -1773,7 +1773,7 @@
         var p = document.createElement('div');
         p.id = 'fngg-panel';
         var hdrBtns = (IS_IMPORT_PAGE && !IS_MOBILE ? '<button class="fngg-hbtn" id="dbtn" title="'+t('debugTitle')+'">🐛</button>' : '') + (!IS_MOBILE ? '<button class="fngg-hbtn" id="setbtn" title="'+t('settings')+'">⚙</button>' : '') + '<button class="fngg-hbtn" id="ibtn2" title="'+t('infoTitle')+'">?</button>';
-        var pTitle = IS_SPRITES ? t('spritesPanelTitle') : t('panelTitle');
+        var pTitle = IS_SPRITES ? t('spritesPanelTitle') : (IS_FREE_COSMETICS ? t('fcTitle') : t('panelTitle'));
         var switchLink = IS_SPRITES
             ? '<a id="switchpagebtn" href="#">' + esc(t('switchToLocker')) + ' \u2192</a>'
             : (IS_LOCKER ? '<a id="switchpagebtn" href="/sprites?season=all">' + esc(t('switchToSprites')) + ' \u2192</a>' : '');
@@ -2563,7 +2563,7 @@
 
             var kvList = function(o) { return Object.keys(o).sort(function(a, b) { return o[b] - o[a]; }).map(function(k) { return k + '=' + o[k]; }).join(', ') || '-'; };
             var report =
-                'FNGG Locker & Sprites Importer v' + VERSION + '\n' +
+                'Fortnite.gg Companion v' + VERSION + '\n' +
                 'Date: ' + new Date().toISOString() + '\n' +
                 'Language: ' + LANG + '\n' +
                 'Browser: ' + navigator.userAgent + '\n' +
@@ -3501,7 +3501,7 @@
                 return '  Season ' + sk + ': owned=' + sinfo.owned + ', mastered=' + sinfo.mastered + ', updated=' + sinfo.updated;
             }).join('\n') || '  (none)';
             var report =
-                'FNGG Locker & Sprites Importer v' + VERSION + '\n' +
+                'Fortnite.gg Companion v' + VERSION + '\n' +
                 'Mode: Sprites (Epic Magpie)\n' +
                 'Date: ' + new Date().toISOString() + '\n' +
                 'Scope: ' + scopeSeason + ' | ExactSync: ' + exactSync + ' | PageMode: ' + ownState.mode + '\n' +
